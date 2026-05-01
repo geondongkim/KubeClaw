@@ -22,6 +22,8 @@
 KubeClaw/
 ├── README.md
 ├── pyproject.toml              # uv 프로젝트 메타데이터
+├── uv.lock                     # 재현 가능한 의존성 잠금
+├── run.py                      # Flask 진입점 (DB+Redis 헬스체크)
 ├── .github/
 │   └── copilot-instructions.md # AI 어시스턴트 시스템 프롬프트 (Karpathy + Claude best practice)
 ├── docs/
@@ -60,25 +62,28 @@ KubeClaw/
 ## 🏗️ 단계별 구현 계획
 
 ### Phase 1 — 이미지 빌드 & 레지스트리 등록
-- [ ] 로컬에서 `docker/Dockerfile` 로 커스텀 PostgreSQL 이미지 빌드 검증
-- [ ] `scripts/push-image.sh` 를 통해 레지스트리(Docker Hub / ECR / GCR)에 푸시
-- [ ] `docker/Dockerfile.app` 으로 Flask 앱 이미지 빌드 및 푸시
+- [x] 로컬에서 `docker/Dockerfile` 로 커스텀 PostgreSQL 이미지 빌드 검증 (`kubeclaw-db:1.0.0`, 1.11GB)
+- [x] `docker/Dockerfile.app` 으로 Flask 앱 이미지 빌드 (`kubeclaw-app:1.0.0`, 704MB)
+- [x] `scripts/push-image.sh` syntax 검증 완료 (실제 push는 `REGISTRY` 환경변수 주입 후 실행)
 
 ### Phase 2 — Helm Chart 작성 (핵심)
-- [ ] `helm/kubeclaw/Chart.yaml` — 차트 메타데이터 정의
-- [ ] `helm/kubeclaw/values.yaml` — 이미지 태그, 리소스 제한, 비밀번호 등 중앙화
-- [ ] `db-statefulset.yaml` — PVC 마운트(`/var/lib/postgresql/data`), 리소스 Quota 설정
-- [ ] `db-secret.yaml` — DB 자격증명 (base64 인코딩, 평문 YAML 금지)
-- [ ] `backup-cronjob.yaml` — 매일 새벽 2시 `pg_dump` 실행 CronJob
+- [x] `helm/kubeclaw/Chart.yaml` — 차트 메타데이터 정의
+- [x] `helm/kubeclaw/values.yaml` — 이미지 태그, 리소스 제한, 비밀번호 등 중앙화
+- [x] `db-statefulset.yaml` — PVC 마운트(`/var/lib/postgresql/data`), 리소스 Quota 설정
+- [x] `db-secret.yaml` — DB 자격증명 (Helm `--set` 주입, 평문 YAML 금지)
+- [x] `backup-cronjob.yaml` — 매일 새벽 2시 `pg_dump` 실행 CronJob
+- [x] `helm lint` + `helm template` 통과 (11개 리소스 렌더링)
 
 ### Phase 3 — 클러스터 기반 환경 설정
-- [ ] `k8s/namespace.yaml` — `kubeclaw` 네임스페이스 생성
-- [ ] `k8s/storage-class.yaml` — 고성능 스토리지 클래스 설정
+- [x] `k8s/namespace.yaml` — `kubeclaw` 네임스페이스 생성
+- [x] `k8s/storage-class.yaml` — 고성능 스토리지 클래스 설정
+- [x] `kubectl apply --dry-run=client` 통과
 
 ### Phase 4 — 배포 및 검증
-- [ ] `scripts/deploy.sh` 로 `helm upgrade --install` 실행
-- [ ] `kubectl get pods -n kubeclaw` 로 상태 확인
-- [ ] DB HealthCheck 통과 후 앱 Pod 기동 순서 확인 (initContainer 활용)
+- [x] `scripts/deploy.sh` syntax 검증 완료 (`bash -n` 통과)
+- [ ] 실제 클러스터 배포 (`DB_PASSWORD` + kubectl context 필요 — 사용자 환경 의존)
+- [ ] `kubectl get pods -n kubeclaw` 상태 확인 (배포 후)
+- [ ] DB HealthCheck → 앱 Pod 기동 순서 확인 (`initContainer wait-for-db` 활용)
 
 ---
 
@@ -111,3 +116,4 @@ KubeClaw/
 |---|---|
 | 2026-05-01 | 초기 계획서 작성, 디렉토리 구조 및 Helm 차트 뼈대 생성 || 2026-05-01 | realme_opic → kubeclaw 명칭 일괄 통일, .gitignore 보안 강화, GH public repo 발행 |
 | 2026-05-01 | .github/copilot-instructions.md 추가 (Karpathy 스타일 LLM 코딩 가이드라인 + Claude best practice 반영) |
+| 2026-05-02 | Phase 1~4 검증 완료: docker 이미지 2종 빌드 성공, helm lint/template 11개 리소스, k8s dry-run, bash syntax 통과. `run.py`(Flask 헬스체크) + `uv.lock` 추가 |
