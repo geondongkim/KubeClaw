@@ -22,6 +22,8 @@
 KubeClaw/
 ├── README.md
 ├── pyproject.toml              # uv 프로젝트 메타데이터
+├── .github/
+│   └── copilot-instructions.md # AI 어시스턴트 시스템 프롬프트 (Karpathy + Claude best practice)
 ├── docs/
 │   └── implementation_plan.md  # 본 문서
 ├── docker/                     # (기존) 검증된 컨테이너 이미지 정의
@@ -107,4 +109,5 @@ KubeClaw/
 
 | 날짜 | 내용 |
 |---|---|
-| 2026-05-01 | 초기 계획서 작성, 디렉토리 구조 및 Helm 차트 뼈대 생성 |
+| 2026-05-01 | 초기 계획서 작성, 디렉토리 구조 및 Helm 차트 뼈대 생성 || 2026-05-01 | realme_opic → kubeclaw 명칭 일괄 통일, .gitignore 보안 강화, GH public repo 발행 |
+| 2026-05-01 | .github/copilot-instructions.md 추가 (Karpathy 스타일 LLM 코딩 가이드라인 + Claude best practice 반영) |
