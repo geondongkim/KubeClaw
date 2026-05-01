@@ -1,0 +1,102 @@
+# =============================================================================
+# KubeClaw — values.yaml
+# 모든 설정값을 이 파일 하나에서 관리합니다.
+# 민감한 값(비밀번호, API 키)은 --set 플래그 또는 외부 Secret 관리 도구를 사용하세요.
+# =============================================================================
+
+# ─────────────────────────────────────────────────────────────
+# 네임스페이스
+# ─────────────────────────────────────────────────────────────
+namespace: kubeclaw
+
+# ─────────────────────────────────────────────────────────────
+# 커스텀 PostgreSQL (pgvector + PostGIS)
+# ─────────────────────────────────────────────────────────────
+db:
+  image: your-repo/custom-pg          # 레지스트리 주소로 변경하세요
+  tag: "16-latest"
+  pullPolicy: IfNotPresent
+
+  # DB 접속 정보 — 실제 배포 시 --set 으로 주입하거나 외부 Secret 사용
+  user: realme_opic_admin
+  password: "CHANGE_ME"               # 절대 평문으로 커밋하지 마세요
+  name: realme_opic_db
+  port: 5432
+
+  # 영구 저장소
+  persistence:
+    size: "20Gi"
+    storageClass: "fast-ssd"          # k8s/storage-class.yaml 의 이름과 일치
+    mountPath: /var/lib/postgresql/data
+
+  # 리소스 제한 (OOM 방지 필수)
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "2"
+      memory: "2Gi"
+
+  # 서비스 이름 (앱 컨테이너에서 이 이름으로 DB에 접속)
+  serviceName: kubeclaw-db-svc
+
+# ─────────────────────────────────────────────────────────────
+# Flask 앱
+# ─────────────────────────────────────────────────────────────
+app:
+  image: your-repo/kubeclaw-app       # 레지스트리 주소로 변경하세요
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+  replicas: 2
+  port: 5000
+
+  # 환경변수 (민감하지 않은 것만 여기에)
+  env:
+    FLASK_ENV: production
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+  service:
+    type: ClusterIP                   # 외부 노출 시 LoadBalancer 또는 NodePort
+    port: 80
+
+# ─────────────────────────────────────────────────────────────
+# Redis (세션 캐시)
+# ─────────────────────────────────────────────────────────────
+redis:
+  image: redis
+  tag: "7-alpine"
+  pullPolicy: IfNotPresent
+  port: 6379
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "256Mi"
+
+  serviceName: kubeclaw-redis-svc
+
+# ─────────────────────────────────────────────────────────────
+# 백업 CronJob (pg_dump)
+# ─────────────────────────────────────────────────────────────
+backup:
+  enabled: true
+  schedule: "0 2 * * *"              # 매일 새벽 02:00 (UTC)
+  image: postgres
+  tag: "16-alpine"
+  retentionDays: 7                   # 보관 기간 (일)
+  # 백업 저장 경로 (PVC 또는 클라우드 스토리지)
+  destination: /backup
+  persistence:
+    size: "50Gi"
+    storageClass: "fast-ssd"

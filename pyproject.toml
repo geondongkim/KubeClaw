@@ -1,0 +1,27 @@
+[project]
+name = "kubeclaw"
+version = "0.1.0"
+description = "RealMe_OPIc 스택 Kubernetes 배포 프로젝트 (Flask + 커스텀 PostgreSQL + Redis)"
+requires-python = ">=3.11"
+dependencies = [
+    # 웹 프레임워크
+    "flask>=3.0",
+    # DB 드라이버 (pgvector 포함)
+    "psycopg[binary]>=3.1",
+    "pgvector>=0.3",
+    # Redis
+    "redis>=5.0",
+    # 환경변수 관리
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-flask>=1.3",
+    "ruff>=0.4",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

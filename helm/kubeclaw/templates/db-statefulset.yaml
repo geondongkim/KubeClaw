@@ -1,0 +1,72 @@
+# =============================================================================
+# PostgreSQL StatefulSet
+# - pgvector + PostGIS 커스텀 이미지 사용
+# - PVC 로 /var/lib/postgresql/data 영구 보존
+# - 리소스 Quota 필수 설정
+# =============================================================================
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kubeclaw-db
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: kubeclaw-db
+    {{- include "kubeclaw.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ .Values.db.serviceName }}
+  replicas: 1                           # DB는 단일 인스턴스 (HA 필요 시 CloudNativePG 사용)
+  selector:
+    matchLabels:
+      app: kubeclaw-db
+  template:
+    metadata:
+      labels:
+        app: kubeclaw-db
+    spec:
+      # DB 컨테이너가 완전히 기동된 후에 앱 Pod 가 시작되도록 보장
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: "{{ .Values.db.image }}:{{ .Values.db.tag }}"
+          imagePullPolicy: {{ .Values.db.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.db.port }}
+              name: postgres
+          envFrom:
+            - secretRef:
+                name: kubeclaw-db-secret
+          resources:
+            {{- toYaml .Values.db.resources | nindent 12 }}
+          volumeMounts:
+            - name: pgdata
+              mountPath: {{ .Values.db.persistence.mountPath }}
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+  # PVC 템플릿: StatefulSet 이 자동으로 PVC 를 생성하고 관리
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.db.persistence.storageClass | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.db.persistence.size }}

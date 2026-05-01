@@ -1,0 +1,14 @@
+apiVersion: v2
+name: kubeclaw
+description: RealMe_OPIc 스택 — Flask App + 커스텀 PostgreSQL(pgvector+PostGIS) + Redis
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - postgresql
+  - pgvector
+  - postgis
+  - flask
+  - redis
+maintainers:
+  - name: KubeClaw Team

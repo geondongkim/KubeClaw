@@ -1,0 +1,21 @@
+# =============================================================================
+# StorageClass: fast-ssd
+# DB 성능을 위한 고속 SSD 스토리지 클래스 정의
+#
+# 환경에 따라 provisioner 를 변경하세요:
+#   - 로컬 개발:  rancher.io/local-path
+#   - AWS EKS:   ebs.csi.aws.com
+#   - GKE:       pd.csi.storage.gke.io
+#   - AKS:       disk.csi.azure.com
+# =============================================================================
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast-ssd
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "false"
+# 로컬 개발 환경 기본값 (프로덕션에서는 클라우드 프로바이더 CSI 드라이버로 변경)
+provisioner: rancher.io/local-path
+reclaimPolicy: Retain           # 데이터 보호: Pod 삭제 시 PVC 유지
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  db:
+    build: .   # 현재 폴더(.) Dockerfile → PostgreSQL + pgvector 이미지
+    container_name: realme-opic-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-realme_opic_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-realme_opic_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # init.sql 은 컨테이너 최초 생성 시(빈 볼륨일 때)에만 자동 실행됩니다.
+      # 재실행: docker compose down -v && docker compose up -d
+      - ./init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-realme_opic_admin} -d ${POSTGRES_DB:-realme_opic_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+    container_name: realme-opic-app
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      FLASK_ENV: production
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5000/ || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:

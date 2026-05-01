@@ -1,0 +1,68 @@
+# =============================================================================
+# Flask 앱 Deployment
+# - DB 가 Ready 상태가 된 후 기동 (initContainer 로 대기)
+# - Secret 에서 DB 접속 정보 주입
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeclaw-app
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: kubeclaw-app
+    {{- include "kubeclaw.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.app.replicas }}
+  selector:
+    matchLabels:
+      app: kubeclaw-app
+  template:
+    metadata:
+      labels:
+        app: kubeclaw-app
+    spec:
+      # DB 포트가 열릴 때까지 대기 (pg_isready 사용)
+      initContainers:
+        - name: wait-for-db
+          image: postgres:16-alpine
+          command:
+            - /bin/sh
+            - -c
+            - |
+              until pg_isready -h {{ .Values.db.serviceName }} -p {{ .Values.db.port }}; do
+                echo "DB 준비 대기 중..."; sleep 3;
+              done
+      containers:
+        - name: app
+          image: "{{ .Values.app.image }}:{{ .Values.app.tag }}"
+          imagePullPolicy: {{ .Values.app.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.app.port }}
+              name: http
+          env:
+            - name: FLASK_ENV
+              value: {{ .Values.app.env.FLASK_ENV | quote }}
+            - name: REDIS_URL
+              value: "redis://{{ .Values.redis.serviceName }}:{{ .Values.redis.port }}/0"
+          envFrom:
+            # DB 접속 정보 (DATABASE_URL 포함)
+            - secretRef:
+                name: kubeclaw-db-secret
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.app.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.app.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
