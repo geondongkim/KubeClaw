@@ -2,12 +2,12 @@ version: '3.8'
 
 services:
   db:
-    build: .   # 현재 폴더(.) Dockerfile → PostgreSQL + pgvector 이미지
-    container_name: realme-opic-db
+    build: .   # 현재 폴더(.) Dockerfile → PostgreSQL + pgvector + PostGIS 이미지
+    container_name: kubeclaw-db
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-realme_opic_admin}
+      POSTGRES_USER: ${POSTGRES_USER:-kubeclaw_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-realme_opic_db}
+      POSTGRES_DB: ${POSTGRES_DB:-kubeclaw_db}
     ports:
       - "5433:5432"
     volumes:
@@ -16,7 +16,7 @@ services:
       # 재실행: docker compose down -v && docker compose up -d
       - ./init.sql:/docker-entrypoint-initdb.d/01_init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-realme_opic_admin} -d ${POSTGRES_DB:-realme_opic_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kubeclaw_admin} -d ${POSTGRES_DB:-kubeclaw_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,7 +26,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.app
-    container_name: realme-opic-app
+    container_name: kubeclaw-app
     env_file:
       - ../.env
     environment:

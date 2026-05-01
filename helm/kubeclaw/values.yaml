@@ -18,9 +18,9 @@ db:
   pullPolicy: IfNotPresent
 
   # DB 접속 정보 — 실제 배포 시 --set 으로 주입하거나 외부 Secret 사용
-  user: realme_opic_admin
+  user: kubeclaw_admin
   password: "CHANGE_ME"               # 절대 평문으로 커밋하지 마세요
-  name: realme_opic_db
+  name: kubeclaw_db
   port: 5432
 
   # 영구 저장소

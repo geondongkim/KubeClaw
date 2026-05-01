@@ -8,3 +8,27 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets / 환경변수 (절대 커밋 금지)
+.env
+.env.*
+!.env.example
+
+# 참고 리포지토리 (clone만 받음, 커밋 X)
+repo/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Helm
+*.tgz
+charts/
+
+# 백업 / 임시 파일
+*.bak
+*.swp
+*.tmp
+*.log

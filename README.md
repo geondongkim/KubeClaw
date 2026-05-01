@@ -1,6 +1,6 @@
 # 🦀 KubeClaw
 
-> **RealMe_OPIc 스택 (Flask App + 커스텀 PostgreSQL + Redis) Kubernetes 배포 프로젝트**
+> **KubeClaw — Flask App + 커스텀 PostgreSQL(pgvector + PostGIS) + Redis Kubernetes 배포 프로젝트**
 >
 > pgvector + PostGIS 가 탑재된 커스텀 DB 이미지를 포함한 전체 스택을 Helm Chart로 패키징하여 Kubernetes에서 안정적으로 운영합니다.
 

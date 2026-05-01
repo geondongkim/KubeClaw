@@ -1,6 +1,6 @@
 # KubeClaw 구현 계획서
 
-> RealMe_OPIc 스택(Flask App + 커스텀 PostgreSQL + Redis)을 Kubernetes 위에서 안정적으로 운영하기 위한 실전형 배포 아키텍처 구현 계획
+> KubeClaw — Flask App + 커스텀 PostgreSQL(pgvector + PostGIS) + Redis 스택을 Kubernetes 위에서 안정적으로 운영하기 위한 실전형 배포 아키텍처 구현 계획
 
 ---
 
@@ -9,7 +9,7 @@
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | KubeClaw |
-| 목적 | RealMe_OPIc 앱 스택을 Kubernetes 환경에 Best Practice로 배포 |
+| 목적 | KubeClaw 앱 스택(Flask + 커스텀 PG + Redis)을 Kubernetes 환경에 Best Practice로 배포 |
 | 베이스 이미지 | `postgis/postgis:16-3.4` + `postgresql-16-pgvector` (커스텀 빌드) |
 | 앱 프레임워크 | Flask (Python 3.11, uv 패키지 매니저) |
 | 패키징 도구 | Helm |

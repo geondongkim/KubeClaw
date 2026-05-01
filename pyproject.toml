@@ -1,7 +1,7 @@
 [project]
 name = "kubeclaw"
 version = "0.1.0"
-description = "RealMe_OPIc 스택 Kubernetes 배포 프로젝트 (Flask + 커스텀 PostgreSQL + Redis)"
+description = "KubeClaw — 커스텀 PostgreSQL(pgvector+PostGIS) + Flask + Redis Kubernetes 배포 프로젝트"
 requires-python = ">=3.11"
 dependencies = [
     # 웹 프레임워크

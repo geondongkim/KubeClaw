@@ -1,6 +1,6 @@
 -- =============================================================================
--- RealMe_OPIc: Database Schema Initialization
--- PostgreSQL 16 + pgvector (HNSW 인덱스)
+-- KubeClaw: Database Schema Initialization
+-- PostgreSQL 16 + pgvector (HNSW 인덱스) + PostGIS
 -- 요구 버전: pgvector >= 0.5.0 (HNSW 지원)
 --
 -- 이 파일은 Docker Compose 초기 실행 시 자동으로 적용됩니다.
