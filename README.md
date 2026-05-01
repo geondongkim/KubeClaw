@@ -49,6 +49,8 @@
 KubeClaw/
 ├── README.md
 ├── pyproject.toml              # uv 프로젝트 메타데이터
+├── .github/
+│   └── copilot-instructions.md # AI 어시스턴트 시스템 프롬프트 (전역 적용)
 ├── docs/
 │   └── implementation_plan.md  # 구현 계획서
 ├── docker/                     # 검증된 컨테이너 이미지 정의
@@ -184,3 +186,4 @@ docker compose up -d
 
 - [CloudNativePG](https://cloudnative-pg.io/) — 커스텀 PG 이미지 운영 레퍼런스
 - [구현 계획서](docs/implementation_plan.md)
+- [AI 어시스턴트 지침](.github/copilot-instructions.md) — 저장소 전체 시스템 프롬프트
